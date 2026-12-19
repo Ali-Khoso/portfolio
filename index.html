@@ -504,19 +504,18 @@ main{position:relative;z-index:1}
 .res-desc{font-size:.875rem;color:var(--text-muted);line-height:1.65;margin-top:1rem}
 
 /* ============================================================
-   PROJECTS SLIDER
+   PROJECTS GRID
    ============================================================ */
-.slider-wrapper{position:relative;overflow:hidden}
-.slider-track{display:flex;gap:1.5rem;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
+@media(max-width:1000px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.project-grid{grid-template-columns:1fr}}
 .project-card{
-  flex:0 0 clamp(280px,35vw,360px);
+  min-width:0;
   background:var(--surface);border:1px solid var(--border);
   border-radius:var(--radius-lg);padding:1.75rem;
   display:flex;flex-direction:column;
   transition:transform var(--transition),box-shadow var(--transition);
-  cursor:grab;
 }
-.project-card:active{cursor:grabbing}
 .project-card:hover{transform:translateY(-6px) rotate(.5deg);box-shadow:0 16px 48px rgba(99,102,241,.2)}
 .project-num{
   font-family:'JetBrains Mono',monospace;font-size:.7rem;
@@ -542,8 +541,7 @@ main{position:relative;z-index:1}
   transition:gap var(--transition);
 }
 .project-link:hover{gap:.7rem;color:var(--violet)}
-/* Slider controls */
-.slider-controls{display:flex;justify-content:center;align-items:center;gap:1rem;margin-top:2rem}
+/* Round buttons used by the screenshot gallery */
 .slider-btn{
   width:40px;height:40px;border-radius:50%;
   background:var(--surface);border:1px solid var(--border);
@@ -552,12 +550,6 @@ main{position:relative;z-index:1}
   transition:all var(--transition);
 }
 .slider-btn:hover{background:var(--indigo);color:#fff;border-color:var(--indigo);transform:scale(1.1)}
-.slider-dots{display:flex;gap:.4rem}
-.dot-ind{
-  width:6px;height:6px;border-radius:50%;background:var(--border);
-  cursor:pointer;transition:all var(--transition);
-}
-.dot-ind.active{width:20px;border-radius:3px;background:var(--indigo)}
 
 /* ============================================================
    CERTIFICATIONS SLIDER
@@ -777,8 +769,6 @@ html{scroll-padding-top:100px}
 .project-cover-image{width:100%;height:100%;object-fit:cover;display:block}
 .project-image-count{position:absolute;right:.5rem;bottom:.5rem;color:#fff;background:rgba(15,23,42,.82);font-size:.68rem;font-weight:600;padding:.3rem .55rem;border-radius:6px;backdrop-filter:blur(6px)}
 .project-media:focus-visible,.project-gallery-dialog button:focus-visible{outline:2px solid var(--indigo);outline-offset:3px}
-.slider-dots{max-width:min(55vw,330px);overflow-x:auto;scrollbar-width:thin;padding:5px 0}
-.dot-ind{flex-shrink:0;border:0;padding:0}
 .project-extra-links{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:.4rem}
 .project-gallery-dialog{width:min(940px,94vw);max-width:94vw;max-height:90vh;overflow:auto;border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.3rem;background:var(--surface);color:var(--text);box-shadow:0 22px 80px rgba(0,0,0,.35)}
 .project-gallery-dialog::backdrop{background:rgba(5,9,23,.8);backdrop-filter:blur(5px)}
@@ -1151,10 +1141,9 @@ html{scroll-padding-top:100px}
   <div class="aos">
     <div class="section-label">Portfolio</div>
     <h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2>
-    <p class="section-sub" id="projectSubtitle">14 featured projects — swipe or use arrows to explore.</p>
+    <p class="section-sub" id="projectSubtitle">14 featured projects.</p>
   </div>
-  <div class="slider-wrapper" id="projectSlider">
-    <div class="slider-track" id="projectTrack">
+  <div class="project-grid" id="projectGrid">
 
       <!-- 01 -->
       <div class="project-card">
@@ -1337,12 +1326,6 @@ html{scroll-padding-top:100px}
         <a href="https://github.com/Ali-Khoso/SmartFlowProject" target="_blank" class="project-link"><i class="fab fa-github"></i> View on GitHub <i class="fas fa-arrow-right"></i></a>
       </div>
 
-    </div>
-  </div>
-  <div class="slider-controls">
-    <button class="slider-btn" id="projPrev" aria-label="Previous"><i class="fas fa-arrow-left"></i></button>
-    <div class="slider-dots" id="projDots"></div>
-    <button class="slider-btn" id="projNext" aria-label="Next"><i class="fas fa-arrow-right"></i></button>
   </div>
 </section>
 
@@ -1568,23 +1551,20 @@ const counterObs = new IntersectionObserver((entries)=>{
 statNums.forEach(el=>counterObs.observe(el));
 
 /* ======================================================
-   PROJECTS SLIDER — automatic public GitHub repositories
+   PROJECTS GRID — automatic public GitHub repositories
    Existing hand-written cards remain available if the API is down.
 ====================================================== */
 const GITHUB_OWNER = 'Ali-Khoso';
-const track = document.getElementById('projectTrack');
-const sliderWrapper = document.getElementById('projectSlider');
-const dotsContainer = document.getElementById('projDots');
+const projectGrid = document.getElementById('projectGrid');
 const projectSubtitle = document.getElementById('projectSubtitle');
 const curatedCards = new Map();
 const repoForCard = new WeakMap();
 const imagePromises = new Map();
 let cards = [];
-let projIdx = 0;
 let imageObserver = null;
 
 // Save the original hand-written cards, titles and tool badges as fallbacks.
-Array.from(track.querySelectorAll('.project-card')).forEach(function(card) {
+Array.from(projectGrid.querySelectorAll('.project-card')).forEach(function(card) {
   const link = card.querySelector('.project-link');
   if (!link) return;
   try {
@@ -1604,65 +1584,9 @@ function safeUrl(value) {
 function readableRepoName(name) {
   return name.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
-function projectCardWidth() {
-  if (!cards.length) return 0;
-  const gap = parseFloat(getComputedStyle(track).gap) || 0;
-  return cards[0].getBoundingClientRect().width + gap;
-}
-function visibleCardCount() {
-  const width = projectCardWidth();
-  return width ? Math.max(1, Math.min(2, Math.floor((sliderWrapper.clientWidth + 1) / width))) : 1;
-}
-function goTo(idx) {
-  const maximum = Math.max(0, cards.length - visibleCardCount());
-  projIdx = Math.max(0, Math.min(idx, maximum));
-  track.style.transform = 'translateX(-' + (projIdx * projectCardWidth()) + 'px)';
-  Array.from(dotsContainer.children).forEach(function(dot, index) {
-    const active = index === projIdx;
-    dot.classList.toggle('active', active);
-    dot.setAttribute('aria-current', active ? 'true' : 'false');
-  });
-}
-function rebuildSlider() {
-  cards = Array.from(track.querySelectorAll('.project-card'));
-  dotsContainer.replaceChildren();
-  const dotCount = Math.max(1, cards.length - visibleCardCount() + 1);
-  for (let index = 0; index < dotCount; index++) {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'dot-ind';
-    dot.setAttribute('aria-label', 'Go to project ' + (index + 1));
-    dot.addEventListener('click', function() { goTo(index); });
-    dotsContainer.appendChild(dot);
-  }
-  goTo(0);
+function refreshProjectCards() {
+  cards = Array.from(projectGrid.querySelectorAll('.project-card'));
   initProjectTilts();
-}
-document.getElementById('projPrev').addEventListener('click', function() { goTo(projIdx - 1); });
-document.getElementById('projNext').addEventListener('click', function() { goTo(projIdx + 1); });
-let touchStart = null;
-track.addEventListener('touchstart', function(event) { touchStart = event.touches[0].clientX; }, {passive:true});
-track.addEventListener('touchend', function(event) {
-  if (touchStart === null) return;
-  const diff = touchStart - event.changedTouches[0].clientX;
-  if (Math.abs(diff) > 40) goTo(projIdx + (diff > 0 ? 1 : -1));
-  touchStart = null;
-}, {passive:true});
-window.addEventListener('resize', function() { rebuildSliderDotsOnResize(); });
-function rebuildSliderDotsOnResize() {
-  const previous = projIdx;
-  cards = Array.from(track.querySelectorAll('.project-card'));
-  dotsContainer.replaceChildren();
-  const dotCount = Math.max(1, cards.length - visibleCardCount() + 1);
-  for (let index = 0; index < dotCount; index++) {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = 'dot-ind';
-    dot.setAttribute('aria-label', 'Go to project ' + (index + 1));
-    dot.addEventListener('click', function() { goTo(index); });
-    dotsContainer.appendChild(dot);
-  }
-  goTo(previous);
 }
 function initProjectTilts() {
   cards.forEach(function(card) {
@@ -1966,7 +1890,7 @@ function observeProjectImages() {
         const repo = repoForCard.get(entry.target);
         if (repo) hydrateProjectCover(entry.target, repo);
       });
-    }, {rootMargin:'200px 400px'});
+    }, {rootMargin:'200px 0px'});
     cards.forEach(function(card) { imageObserver.observe(card); });
   } else {
     cards.forEach(function(card) { const repo = repoForCard.get(card); if (repo) hydrateProjectCover(card, repo); });
@@ -2075,18 +1999,18 @@ async function refreshGitHubProjects() {
     if (!repos.length) throw new Error('No public project repositories found.');
     const fragment = document.createDocumentFragment();
     repos.forEach(function(repo, index) { fragment.appendChild(buildProjectCard(repo, index, repos.length)); });
-    track.replaceChildren(fragment);
-    projectSubtitle.textContent = repos.length + ' GitHub projects — newest first. Swipe or use arrows to explore, and tap a project picture to view every image.';
+    projectGrid.replaceChildren(fragment);
+    projectSubtitle.textContent = repos.length + ' GitHub projects — newest first. Tap a project picture to view every image.';
     const stat = document.getElementById('projectStatCount');
     if (stat) { stat.dataset.target = String(repos.length); stat.textContent = repos.length + '+'; }
-    rebuildSlider();
+    refreshProjectCards();
     observeProjectImages();
   } catch (err) {
     console.warn('GitHub project sync failed; preserving original project cards.', err);
-    projectSubtitle.textContent = 'Featured projects — swipe or use arrows to explore. Live GitHub updates are temporarily unavailable.';
+    projectSubtitle.textContent = 'Featured projects. Live GitHub updates are temporarily unavailable.';
   }
 }
-rebuildSlider(); // Static cards work immediately, even if GitHub is unreachable.
+refreshProjectCards(); // Static cards work immediately, even if GitHub is unreachable.
 refreshGitHubProjects();
 
 /* ======================================================
