@@ -1794,7 +1794,8 @@ function attachProjectVideo(frame, media, entry, displayName) {
         document.querySelectorAll('.project-sound-btn').forEach(function(btn) { if (btn !== sound) btn.innerHTML = '<i class="fas fa-volume-mute"></i>'; });
       }
       video.muted = !turnOn;
-      if (turnOn) video.play().catch(function() {});
+      // Start the narration from the beginning when sound is turned on.
+      if (turnOn) { video.currentTime = 0; video.play().catch(function() {}); }
       setIcon();
     });
     setIcon();
