@@ -1,0 +1,127 @@
+{
+  "CensusDB": {
+    "src": "videos/CensusDB.mp4",
+    "poster": "videos/CensusDB.jpg",
+    "audio": false
+  },
+  "ClassCrate-Bulk-PDF-Downloader": {
+    "src": "videos/ClassCrate-Bulk-PDF-Downloader.mp4",
+    "poster": "videos/ClassCrate-Bulk-PDF-Downloader.jpg",
+    "audio": false
+  },
+  "Cold-Email-Automation": {
+    "src": "videos/Cold-Email-Automation.mp4",
+    "poster": "videos/Cold-Email-Automation.jpg",
+    "audio": false
+  },
+  "GHL-dental-funnel-automation": {
+    "src": "videos/GHL-dental-funnel-automation.mp4",
+    "poster": "videos/GHL-dental-funnel-automation.jpg",
+    "audio": false
+  },
+  "Javascript": {
+    "src": "videos/Javascript.mp4",
+    "poster": "videos/Javascript.jpg",
+    "audio": false
+  },
+  "Multilingual-Voice-Intelligence-Self-learning": {
+    "src": "videos/Multilingual-Voice-Intelligence-Self-learning.mp4",
+    "poster": "videos/Multilingual-Voice-Intelligence-Self-learning.jpg",
+    "audio": false
+  },
+  "PlantDoctor-Chatbot": {
+    "src": "videos/PlantDoctor-Chatbot.mp4",
+    "poster": "videos/PlantDoctor-Chatbot.jpg",
+    "audio": false
+  },
+  "PlantDoctor-Model": {
+    "src": "videos/PlantDoctor-Model.mp4",
+    "poster": "videos/PlantDoctor-Model.jpg",
+    "audio": false
+  },
+  "PlantDoctor": {
+    "src": "videos/PlantDoctor.mp4",
+    "poster": "videos/PlantDoctor.jpg",
+    "audio": false
+  },
+  "QuizCrate-AI-Chrome-Extension": {
+    "src": "videos/QuizCrate-AI-Chrome-Extension.mp4",
+    "poster": "videos/QuizCrate-AI-Chrome-Extension.jpg",
+    "audio": false
+  },
+  "SmartFlowProject": {
+    "src": "videos/SmartFlowProject.mp4",
+    "poster": "videos/SmartFlowProject.jpg",
+    "audio": false
+  },
+  "SpreadHopeFoundation": {
+    "src": "videos/SpreadHopeFoundation.mp4",
+    "poster": "videos/SpreadHopeFoundation.jpg",
+    "audio": false
+  },
+  "Student-Info-Mangement-Portal": {
+    "src": "videos/Student-Info-Mangement-Portal.mp4",
+    "poster": "videos/Student-Info-Mangement-Portal.jpg",
+    "audio": false
+  },
+  "ai-leadgen-system": {
+    "src": "videos/ai-leadgen-system.mp4",
+    "poster": "videos/ai-leadgen-system.jpg",
+    "audio": false
+  },
+  "ai-meeting-notes-bot": {
+    "src": "videos/ai-meeting-notes-bot.mp4",
+    "poster": "videos/ai-meeting-notes-bot.jpg",
+    "audio": false
+  },
+  "book-rag-assistant": {
+    "src": "videos/book-rag-assistant.mp4",
+    "poster": "videos/book-rag-assistant.jpg",
+    "audio": false
+  },
+  "campus-portal": {
+    "src": "videos/campus-portal.mp4",
+    "poster": "videos/campus-portal.jpg",
+    "audio": false
+  },
+  "emotion-detection-app": {
+    "src": "videos/emotion-detection-app.mp4",
+    "poster": "videos/emotion-detection-app.jpg",
+    "audio": false
+  },
+  "ghl-n8n-crm-workflow-automation": {
+    "src": "videos/ghl-n8n-crm-workflow-automation.mp4",
+    "poster": "videos/ghl-n8n-crm-workflow-automation.jpg",
+    "audio": false
+  },
+  "github-readme-stats": {
+    "src": "videos/github-readme-stats.mp4",
+    "poster": "videos/github-readme-stats.jpg",
+    "audio": false
+  },
+  "google-maps-scraper": {
+    "src": "videos/google-maps-scraper.mp4",
+    "poster": "videos/google-maps-scraper.jpg",
+    "audio": false
+  },
+  "jubili-hall-booking-website": {
+    "src": "videos/jubili-hall-booking-website.mp4",
+    "poster": "videos/jubili-hall-booking-website.jpg",
+    "audio": false
+  },
+  "n8n-Leads-scraper": {
+    "src": "videos/n8n-Leads-scraper.mp4",
+    "poster": "videos/n8n-Leads-scraper.jpg",
+    "audio": false
+  },
+  "resolveops-ai-agent": {
+    "src": "videos/resolveops-ai-agent.mp4",
+    "poster": "videos/resolveops-ai-agent.jpg",
+    "audio": false
+  },
+  "vapi-ghl-ai-receptionist": {
+    "src": "videos/vapi-ghl-ai-receptionist.mp4",
+    "poster": "videos/vapi-ghl-ai-receptionist.jpg",
+    "audio": true
+  }
+}
