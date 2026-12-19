@@ -790,6 +790,16 @@ html{scroll-padding-top:100px}
 
 
 /* On GitHub upload links are visible only with ?manage=1 */
+/* Demo video plays in the card first; the image gallery opens on click */
+.project-cover-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0b0f1e}
+.project-media.has-video .project-icon,.project-media.has-video .project-cover-image{display:none}
+.project-sound-btn{position:absolute;left:.5rem;bottom:.5rem;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(15,23,42,.82);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;backdrop-filter:blur(6px)}
+.project-sound-btn:hover{background:var(--indigo)}
+.project-sound-btn:focus-visible{outline:2px solid var(--indigo);outline-offset:3px}
+.project-gallery-video{background:#000;width:calc(100% - 98px);aspect-ratio:16/9;height:auto}
+@media(max-width:600px){.project-gallery-video{width:calc(100% - 76px)}}
+.project-gallery-thumb.is-video{position:relative}
+.project-gallery-thumb.is-video::after{content:'\f04b';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;background:rgba(15,23,42,.45)}
 .project-media-frame{position:relative;margin-bottom:1.15rem}
 .project-media-frame .project-media{margin-bottom:0}
 .project-media-upload{position:absolute;top:.6rem;right:.6rem;z-index:1;background:rgba(21,26,47,.94);color:#fff;border:1px solid rgba(255,255,255,.3);padding:.5rem .7rem;border-radius:9px;cursor:pointer;font-size:.76rem;font-weight:700;display:flex;align-items:center;gap:.4rem;box-shadow:0 3px 12px rgba(0,0,0,.25);text-decoration:none}
@@ -1562,6 +1572,20 @@ const repoForCard = new WeakMap();
 const imagePromises = new Map();
 let cards = [];
 let imageObserver = null;
+let videoObserver = null;
+// Demo videos live in this site's videos/ folder, listed in data/project-videos.json by repository name.
+const projectVideosReady = fetch('data/project-videos.json', {cache:'no-cache'})
+  .then(function(response) { return response.ok ? response.json() : {}; })
+  .then(function(list) {
+    const map = new Map();
+    Object.keys(list || {}).forEach(function(name) {
+      const entry = list[name];
+      if (entry && typeof entry.src === 'string') map.set(name.toLowerCase(), entry);
+    });
+    return map;
+  })
+  .catch(function() { return new Map(); });
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Save the original hand-written cards, titles and tool badges as fallbacks.
 Array.from(projectGrid.querySelectorAll('.project-card')).forEach(function(card) {
@@ -1719,8 +1743,78 @@ function buildProjectCard(repo, index, total) {
   }
   number.after(mediaFrame);
   media.addEventListener('click', function() { openProjectGallery(repo, title.textContent); });
+  projectVideosReady.then(function(videos) {
+    const video = videos.get(repo.name.toLowerCase());
+    if (video) attachProjectVideo(mediaFrame, media, video, title.textContent);
+  });
   repoForCard.set(card, repo);
   return card;
+}
+function attachProjectVideo(frame, media, entry, displayName) {
+  if (media.querySelector('.project-cover-video')) return;
+  const video = document.createElement('video');
+  video.className = 'project-cover-video';
+  video.muted = true;
+  video.defaultMuted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.setAttribute('playsinline', '');
+  video.setAttribute('muted', '');
+  video.preload = 'none';
+  video.setAttribute('aria-hidden', 'true');
+  if (entry.poster) video.poster = entry.poster;
+  video.src = entry.src;
+  media.prepend(video);
+  media.classList.add('has-video');
+  media.dataset.video = entry.src;
+  media.dataset.poster = entry.poster || '';
+  media.setAttribute('aria-label', 'Play demo video and view screenshots for ' + displayName);
+  let badge = media.querySelector('.project-image-count');
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'project-image-count';
+    media.appendChild(badge);
+  }
+  badge.textContent = 'Demo video · Click for images';
+  if (entry.audio) {
+    const sound = document.createElement('button');
+    sound.type = 'button';
+    sound.className = 'project-sound-btn';
+    const setIcon = function() {
+      sound.innerHTML = video.muted ? '<i class="fas fa-volume-mute"></i>' : '<i class="fas fa-volume-up"></i>';
+      sound.setAttribute('aria-label', (video.muted ? 'Turn on sound for ' : 'Mute ') + displayName + ' demo');
+      sound.setAttribute('aria-pressed', video.muted ? 'false' : 'true');
+    };
+    sound.addEventListener('click', function(event) {
+      event.stopPropagation();
+      const turnOn = video.muted;
+      if (turnOn) {
+        // Only one card plays sound at a time.
+        document.querySelectorAll('.project-cover-video').forEach(function(other) { if (other !== video) other.muted = true; });
+        document.querySelectorAll('.project-sound-btn').forEach(function(btn) { if (btn !== sound) btn.innerHTML = '<i class="fas fa-volume-mute"></i>'; });
+      }
+      video.muted = !turnOn;
+      if (turnOn) video.play().catch(function() {});
+      setIcon();
+    });
+    setIcon();
+    frame.appendChild(sound);
+  }
+  if (prefersReducedMotion) return;
+  if ('IntersectionObserver' in window) {
+    if (!videoObserver) {
+      videoObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(item) {
+          if (item.isIntersecting) item.target.play().catch(function() {});
+          else item.target.pause();
+        });
+      }, {threshold:0.35});
+    }
+    videoObserver.observe(video);
+  } else {
+    video.autoplay = true;
+    video.play().catch(function() {});
+  }
 }
 function imageRank(path) {
   if (/(^|\/)(cover|thumbnail|preview|hero)\.(png|jpe?g|webp|gif|avif|svg)$/i.test(path)) return 0;
@@ -1860,6 +1954,11 @@ async function hydrateProjectCover(card, repo) {
   try { images = await getRepositoryImages(repo); }
   catch (err) { console.warn('Could not fetch screenshots for ' + repo.name, err); return; }
   if (!images.length || !card.isConnected) return;
+  if (media.classList.contains('has-video')) {
+    const badge = media.querySelector('.project-image-count');
+    if (badge) badge.textContent = 'Demo video · ' + images.length + (images.length === 1 ? ' image' : ' images');
+    return;
+  }
   const photo = document.createElement('img');
   photo.className = 'project-cover-image';
   photo.loading = 'lazy';
@@ -1903,13 +2002,14 @@ gallery.className = 'project-gallery-dialog';
 gallery.setAttribute('aria-label', 'Project screenshot gallery');
 gallery.innerHTML = '<div class="project-gallery-top"><h3 id="galleryTitle"></h3><button type="button" class="slider-btn" id="galleryClose" aria-label="Close gallery"><i class="fas fa-times"></i></button></div>' +
   '<p id="galleryMessage" class="project-gallery-message" role="status"></p>' +
-  '<div id="galleryView" class="project-gallery-view" hidden><button type="button" class="slider-btn" id="galleryPrev" aria-label="Previous image"><i class="fas fa-arrow-left"></i></button><img id="galleryMain" class="project-gallery-main" alt=""><button type="button" class="slider-btn" id="galleryNext" aria-label="Next image"><i class="fas fa-arrow-right"></i></button></div>' +
+  '<div id="galleryView" class="project-gallery-view" hidden><button type="button" class="slider-btn" id="galleryPrev" aria-label="Previous image"><i class="fas fa-arrow-left"></i></button><img id="galleryMain" class="project-gallery-main" alt=""><video id="galleryVideo" class="project-gallery-main project-gallery-video" controls playsinline preload="metadata" hidden></video><button type="button" class="slider-btn" id="galleryNext" aria-label="Next image"><i class="fas fa-arrow-right"></i></button></div>' +
   '<div id="galleryCount" class="project-gallery-count"></div><div id="galleryThumbs" class="project-gallery-thumbs"></div>';
 document.body.appendChild(gallery);
 const galleryTitle = document.getElementById('galleryTitle');
 const galleryMessage = document.getElementById('galleryMessage');
 const galleryView = document.getElementById('galleryView');
 const galleryMain = document.getElementById('galleryMain');
+const galleryVideo = document.getElementById('galleryVideo');
 const galleryCount = document.getElementById('galleryCount');
 const galleryThumbs = document.getElementById('galleryThumbs');
 let galleryRepo = null;
@@ -1920,19 +2020,70 @@ function showGalleryImage(index) {
   if (!galleryPaths.length) return;
   galleryIndex = (index + galleryPaths.length) % galleryPaths.length;
   const image = galleryPaths[galleryIndex];
-  galleryMain.src = image.url;
-  galleryMain.alt = 'Project image ' + (galleryIndex + 1) + ': ' + image.path;
-  galleryCount.textContent = (galleryIndex + 1) + ' of ' + galleryPaths.length + ' images · ' + image.path;
+  const imageTotal = galleryPaths.filter(function(item) { return item.type !== 'video'; }).length;
+  if (image.type === 'video') {
+    galleryMain.hidden = true;
+    galleryMain.removeAttribute('src');
+    galleryVideo.hidden = false;
+    if (galleryVideo.dataset.src !== image.url) {
+      galleryVideo.dataset.src = image.url;
+      galleryVideo.poster = image.poster || '';
+      galleryVideo.src = image.url;
+    }
+    galleryVideo.play().catch(function() {});
+    galleryCount.textContent = 'Demo video' + (imageTotal ? ' · use the arrows for ' + imageTotal + (imageTotal === 1 ? ' image' : ' images') : '');
+  } else {
+    galleryVideo.pause();
+    galleryVideo.hidden = true;
+    galleryMain.hidden = false;
+    galleryMain.src = image.url;
+    galleryMain.alt = 'Project image ' + (galleryIndex + 1) + ': ' + image.path;
+    const imageNumber = galleryPaths.slice(0, galleryIndex + 1).filter(function(item) { return item.type !== 'video'; }).length;
+    galleryCount.textContent = imageNumber + ' of ' + imageTotal + ' images · ' + image.path;
+  }
   Array.from(galleryThumbs.children).forEach(function(btn, i) {
     btn.classList.toggle('active', i === galleryIndex);
     btn.setAttribute('aria-pressed', i === galleryIndex ? 'true' : 'false');
     if (i === galleryIndex) btn.scrollIntoView({block:'nearest',inline:'nearest'});
   });
 }
+function galleryThumbButton(item, index) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'project-gallery-thumb' + (item.type === 'video' ? ' is-video' : '');
+  button.setAttribute('aria-label', item.type === 'video' ? 'Play demo video' : 'View image: ' + item.path);
+  const thumb = document.createElement('img');
+  thumb.loading = 'lazy';
+  thumb.alt = item.path;
+  thumb.src = item.type === 'video' ? (item.poster || '') : item.url;
+  button.appendChild(thumb);
+  button.addEventListener('click', function() { showGalleryImage(index); });
+  return button;
+}
+function showDemoGallery(demo, images) {
+  galleryPaths = [demo].concat(images);
+  galleryMessage.textContent = images.length ? '' : 'No screenshots in this repository yet. Here is the demo video.';
+  galleryView.hidden = false;
+  galleryThumbs.replaceChildren();
+  galleryPaths.forEach(function(item, i) { galleryThumbs.appendChild(galleryThumbButton(item, i)); });
+  showGalleryImage(images.length ? 1 : 0);
+}
 async function openProjectGallery(repo, displayName) {
   const requestId = ++galleryRequest;
   galleryRepo = repo;
-  galleryTitle.textContent = displayName + ' — Screenshots';
+  const cardMedia = Array.from(document.querySelectorAll('.project-media')).find(function(node) { return repoForCard.get(node.closest('.project-card')) === repo; });
+  const demo = cardMedia && cardMedia.dataset.video ? {type:'video', url:cardMedia.dataset.video, poster:cardMedia.dataset.poster, path:'Demo video'} : null;
+  galleryTitle.textContent = displayName + (demo ? ' — Demo & screenshots' : ' — Screenshots');
+  galleryVideo.pause();
+  galleryVideo.hidden = true;
+  galleryVideo.removeAttribute('src');
+  galleryVideo.dataset.src = '';
+  galleryMain.hidden = false;
+  if (demo) {
+    // Hand the sound over to the gallery player.
+    document.querySelectorAll('.project-cover-video').forEach(function(v) { v.muted = true; });
+    document.querySelectorAll('.project-sound-btn').forEach(function(btn) { btn.innerHTML = '<i class="fas fa-volume-mute"></i>'; btn.setAttribute('aria-pressed', 'false'); });
+  }
   galleryMessage.textContent = 'Searching README images and repository folders...';
   galleryView.hidden = true;
   galleryThumbs.replaceChildren();
@@ -1942,6 +2093,11 @@ async function openProjectGallery(repo, displayName) {
   try {
     const images = await getRepositoryImages(repo);
     if (requestId !== galleryRequest || !gallery.open) return;
+    if (demo) {
+      // The card already played the demo, so open on the images; the video stays as the first thumbnail.
+      showDemoGallery(demo, images);
+      return;
+    }
     galleryPaths = images;
     if (!images.length) {
       galleryMessage.textContent = 'No screenshots found in this README or repository folders yet. Upload an image to this repository to show it here.';
@@ -1949,22 +2105,12 @@ async function openProjectGallery(repo, displayName) {
     }
     galleryMessage.textContent = '';
     galleryView.hidden = false;
-    images.forEach(function(image, i) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'project-gallery-thumb';
-      button.setAttribute('aria-label', 'View image ' + (i + 1) + ': ' + image.path);
-      const thumb = document.createElement('img');
-      thumb.loading = 'lazy';
-      thumb.alt = image.path;
-      thumb.src = image.url;
-      button.appendChild(thumb);
-      button.addEventListener('click', function() { showGalleryImage(i); });
-      galleryThumbs.appendChild(button);
-    });
+    images.forEach(function(image, i) { galleryThumbs.appendChild(galleryThumbButton(image, i)); });
     showGalleryImage(0);
   } catch (err) {
-    if (requestId === galleryRequest) galleryMessage.textContent = 'Could not load GitHub images right now. Please try again later.';
+    if (requestId !== galleryRequest) return;
+    if (demo) showDemoGallery(demo, []);
+    else galleryMessage.textContent = 'Could not load GitHub images right now. Please try again later.';
   }
 }
 
@@ -1972,7 +2118,7 @@ document.getElementById('galleryClose').addEventListener('click', function() { g
 document.getElementById('galleryPrev').addEventListener('click', function() { showGalleryImage(galleryIndex - 1); });
 document.getElementById('galleryNext').addEventListener('click', function() { showGalleryImage(galleryIndex + 1); });
 gallery.addEventListener('click', function(event) { if (event.target === gallery) gallery.close(); });
-gallery.addEventListener('close', function() { ++galleryRequest; });
+gallery.addEventListener('close', function() { ++galleryRequest; galleryVideo.pause(); });
 gallery.addEventListener('keydown', function(event) {
   if (event.key === 'ArrowLeft') { event.preventDefault(); showGalleryImage(galleryIndex - 1); }
   if (event.key === 'ArrowRight') { event.preventDefault(); showGalleryImage(galleryIndex + 1); }
@@ -2000,7 +2146,7 @@ async function refreshGitHubProjects() {
     const fragment = document.createDocumentFragment();
     repos.forEach(function(repo, index) { fragment.appendChild(buildProjectCard(repo, index, repos.length)); });
     projectGrid.replaceChildren(fragment);
-    projectSubtitle.textContent = repos.length + ' GitHub projects — newest first. Tap a project picture to view every image.';
+    projectSubtitle.textContent = repos.length + ' GitHub projects — newest first. Each card plays a demo video; tap it to see every image.';
     const stat = document.getElementById('projectStatCount');
     if (stat) { stat.dataset.target = String(repos.length); stat.textContent = repos.length + '+'; }
     refreshProjectCards();
