@@ -2139,21 +2139,48 @@ if (new URLSearchParams(window.location.search).get('manage') === '1') {
   projectSubtitle.after(hint);
 }
 
+function renderProjectCards(repos, subtitle) {
+  const fragment = document.createDocumentFragment();
+  repos.forEach(function(repo, index) { fragment.appendChild(buildProjectCard(repo, index, repos.length)); });
+  projectGrid.replaceChildren(fragment);
+  projectSubtitle.textContent = subtitle;
+  const stat = document.getElementById('projectStatCount');
+  if (stat) { stat.dataset.target = String(repos.length); stat.textContent = repos.length + '+'; }
+  refreshProjectCards();
+  observeProjectImages();
+}
+// Keeps only the repository fields the cards use, so the list can be reused when GitHub's hourly API limit is hit.
+function slimRepo(repo) {
+  return {id:repo.id, name:repo.name, private:false, owner:{login:repo.owner.login}, default_branch:repo.default_branch,
+    html_url:repo.html_url, description:repo.description, homepage:repo.homepage, language:repo.language,
+    topics:repo.topics, pushed_at:repo.pushed_at};
+}
+async function fallbackProjectRepos() {
+  try {
+    const cached = JSON.parse(localStorage.getItem('portfolio:repos:v1') || 'null');
+    if (cached && Array.isArray(cached.repos) && cached.repos.length) return cached.repos;
+  } catch (err) { /* storage may be blocked */ }
+  // No saved list: build cards from the demo video list so every project still shows its video.
+  const videos = await projectVideosReady;
+  return Array.from(videos.keys()).map(function(key, index) {
+    const entry = videos.get(key);
+    const name = entry.repo || entry.src.replace(/^.*\//, '').replace(/\.[^.]+$/, '');
+    return {id:'video-' + index, name:name, private:false, owner:{login:GITHUB_OWNER}, default_branch:'HEAD',
+      html_url:'https://github.com/' + GITHUB_OWNER + '/' + name, description:null, homepage:null, language:null, topics:[], pushed_at:''};
+  });
+}
 async function refreshGitHubProjects() {
   try {
     const repos = await listGitHubProjects();
     if (!repos.length) throw new Error('No public project repositories found.');
-    const fragment = document.createDocumentFragment();
-    repos.forEach(function(repo, index) { fragment.appendChild(buildProjectCard(repo, index, repos.length)); });
-    projectGrid.replaceChildren(fragment);
-    projectSubtitle.textContent = repos.length + ' GitHub projects — newest first. Each card plays a demo video; tap it to see every image.';
-    const stat = document.getElementById('projectStatCount');
-    if (stat) { stat.dataset.target = String(repos.length); stat.textContent = repos.length + '+'; }
-    refreshProjectCards();
-    observeProjectImages();
+    try { localStorage.setItem('portfolio:repos:v1', JSON.stringify({time:Date.now(), repos:repos.map(slimRepo)})); }
+    catch (err) { /* quota or browser privacy restriction */ }
+    renderProjectCards(repos, repos.length + ' GitHub projects — newest first. Each card plays a demo video; tap it to see every image.');
   } catch (err) {
-    console.warn('GitHub project sync failed; preserving original project cards.', err);
-    projectSubtitle.textContent = 'Featured projects. Live GitHub updates are temporarily unavailable.';
+    console.warn('GitHub project sync failed; using saved project list.', err);
+    const repos = await fallbackProjectRepos();
+    if (repos.length) renderProjectCards(repos, repos.length + ' GitHub projects. Each card plays a demo video; tap it to see every image.');
+    else projectSubtitle.textContent = 'Featured projects. Live GitHub updates are temporarily unavailable.';
   }
 }
 refreshProjectCards(); // Static cards work immediately, even if GitHub is unreachable.
