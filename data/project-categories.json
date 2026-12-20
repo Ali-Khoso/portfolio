@@ -25,7 +25,7 @@
     "title": "LLMs & Generative AI",
     "icon": "fa-wand-magic-sparkles",
     "blurb": "Fine-tuned language models and retrieval-augmented assistants grounded in real documents.",
-    "repos": ["book-rag-assistant", "PlantDoctor-Chatbot"]
+    "repos": ["lumen-rag", "book-rag-assistant", "PlantDoctor-Chatbot"]
   },
   {
     "id": "ai-ml",

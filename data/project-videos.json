@@ -148,5 +148,11 @@
     "poster": "videos/vapi-ghl-ai-receptionist.jpg",
     "audio": true,
     "repo": "vapi-ghl-ai-receptionist"
+  },
+  "lumen-rag": {
+    "src": "videos/lumen-rag.mp4",
+    "poster": "videos/lumen-rag.jpg",
+    "audio": true,
+    "repo": "lumen-rag"
   }
 }
