@@ -800,6 +800,16 @@ html{scroll-padding-top:100px}
 @media(max-width:600px){.project-gallery-video{width:calc(100% - 76px)}}
 .project-gallery-thumb.is-video{position:relative}
 .project-gallery-thumb.is-video::after{content:'\f04b';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;background:rgba(15,23,42,.45)}
+/* Left/right arrows on a project card: video first, then the project images */
+.project-slide-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0b0f1e;z-index:1}
+.project-slide-img[hidden]{display:none}
+.project-slide-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.82);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:background .2s,opacity .2s}
+.project-slide-btn:hover{background:var(--indigo)}
+.project-slide-btn:focus-visible{outline:2px solid var(--indigo);outline-offset:3px}
+.project-slide-btn.prev{left:.5rem}.project-slide-btn.next{right:.5rem}
+.project-slide-btn[disabled]{opacity:.5;cursor:wait}
+.project-media.has-video .project-image-count{z-index:2}
+
 .project-media-frame{position:relative;margin-bottom:1.15rem}
 /* Projects grouped by category; each category keeps the same responsive grid */
 #projectGrid.project-categories{display:block}
@@ -1761,12 +1771,12 @@ function buildProjectCard(repo, index, total) {
   media.addEventListener('click', function() { openProjectGallery(repo, title.textContent); });
   projectVideosReady.then(function(videos) {
     const video = videos.get(repo.name.toLowerCase());
-    if (video) attachProjectVideo(mediaFrame, media, video, title.textContent);
+    if (video) attachProjectVideo(mediaFrame, media, video, title.textContent, repo);
   });
   repoForCard.set(card, repo);
   return card;
 }
-function attachProjectVideo(frame, media, entry, displayName) {
+function attachProjectVideo(frame, media, entry, displayName, repo) {
   if (media.querySelector('.project-cover-video')) return;
   const video = document.createElement('video');
   video.className = 'project-cover-video';
@@ -1791,9 +1801,10 @@ function attachProjectVideo(frame, media, entry, displayName) {
     badge.className = 'project-image-count';
     media.appendChild(badge);
   }
-  badge.textContent = 'Demo video · Click for images';
+  badge.textContent = 'Demo video · use the arrows for images';
+  let sound = null;
   if (entry.audio) {
-    const sound = document.createElement('button');
+    sound = document.createElement('button');
     sound.type = 'button';
     sound.className = 'project-sound-btn';
     const setIcon = function() {
@@ -1814,15 +1825,68 @@ function attachProjectVideo(frame, media, entry, displayName) {
       if (turnOn) { video.currentTime = 0; video.play().catch(function() {}); }
       setIcon();
     });
+    sound.addEventListener('slide-away', setIcon);
     setIcon();
     frame.appendChild(sound);
   }
+  // Left/right arrows: slide 0 is the demo video, the following slides are the project images.
+  const slideImg = document.createElement('img');
+  slideImg.className = 'project-slide-img';
+  slideImg.hidden = true;
+  slideImg.alt = '';
+  media.appendChild(slideImg);
+  let slides = null;
+  let slideIndex = 0;
+  const prevBtn = document.createElement('button');
+  const nextBtn = document.createElement('button');
+  prevBtn.type = nextBtn.type = 'button';
+  prevBtn.className = 'project-slide-btn prev';
+  nextBtn.className = 'project-slide-btn next';
+  prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+  nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+  prevBtn.setAttribute('aria-label', 'Previous slide for ' + displayName);
+  nextBtn.setAttribute('aria-label', 'Next slide for ' + displayName);
+  const showSlide = function(index) {
+    const total = slides.length + 1;
+    slideIndex = (index + total) % total;
+    if (slideIndex === 0) {
+      slideImg.hidden = true;
+      video.dataset.away = '';
+      video.play().catch(function() {});
+      badge.textContent = 'Demo video · ' + slides.length + (slides.length === 1 ? ' image' : ' images') + ' · use the arrows';
+    } else {
+      const item = slides[slideIndex - 1];
+      video.dataset.away = '1';
+      video.pause();
+      video.muted = true;
+      sound && sound.dispatchEvent(new CustomEvent('slide-away'));
+      slideImg.src = item.url;
+      slideImg.alt = 'Project image ' + slideIndex + ' of ' + slides.length + ': ' + item.path;
+      slideImg.hidden = false;
+      badge.textContent = 'Image ' + slideIndex + ' of ' + slides.length + ' · Click to enlarge';
+    }
+  };
+  const move = async function(event, step) {
+    event.stopPropagation();
+    if (!slides) {
+      prevBtn.disabled = nextBtn.disabled = true;
+      try { slides = (await getRepositoryImages(repo)) || []; } catch (err) { slides = []; }
+      prevBtn.disabled = nextBtn.disabled = false;
+      if (!slides.length) { badge.textContent = 'Demo video · no images yet'; return; }
+    }
+    if (!slides.length) return;
+    showSlide(slideIndex + step);
+  };
+  prevBtn.addEventListener('click', function(event) { move(event, -1); });
+  nextBtn.addEventListener('click', function(event) { move(event, 1); });
+  frame.appendChild(prevBtn);
+  frame.appendChild(nextBtn);
   if (prefersReducedMotion) return;
   if ('IntersectionObserver' in window) {
     if (!videoObserver) {
       videoObserver = new IntersectionObserver(function(entries) {
         entries.forEach(function(item) {
-          if (item.isIntersecting) item.target.play().catch(function() {});
+          if (item.isIntersecting) { if (!item.target.dataset.away) item.target.play().catch(function() {}); }
           else item.target.pause();
         });
       }, {threshold:0.35});
