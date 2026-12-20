@@ -154,5 +154,11 @@
     "poster": "videos/lumen-rag.jpg",
     "audio": true,
     "repo": "lumen-rag"
+  },
+  "fuelsync-pos-integration": {
+    "src": "videos/fuelsync-pos-integration.mp4",
+    "poster": "videos/fuelsync-pos-integration.jpg",
+    "audio": true,
+    "repo": "fuelsync-pos-integration"
   }
 }
