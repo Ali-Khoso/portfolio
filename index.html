@@ -2161,11 +2161,15 @@ function categoryForRepo(repo, categories) {
   const name = repo.name.toLowerCase();
   const listed = categories.find(function(cat) { return (cat.repos || []).some(function(r) { return String(r).toLowerCase() === name; }); });
   if (listed) return listed.id;
-  const text = [repo.name, repo.description || '', (repo.topics || []).join(' ')].join(' ').toLowerCase();
+  // A GitHub topic equal to a category id (for example ai-ml) always wins.
+  const topics = (repo.topics || []).map(function(t) { return String(t).toLowerCase(); });
+  const tagged = categories.find(function(cat) { return topics.indexOf(cat.id) !== -1; });
+  if (tagged) return tagged.id;
+  const text = [repo.name, repo.description || '', topics.join(' ')].join(' ').toLowerCase().replace(/[-_]+/g, ' ');
   const rules = [
-    ['ai-automation', /n8n|ghl|gohighlevel|vapi|automation|workflow|scraper|zapier|make\.com|lead/],
-    ['llm-genai', /llm|rag|gpt|gemini|chatbot|langchain|generative|genai|fine-?tun|prompt/],
-    ['ai-ml', /machine learning|\bml\b|model|classifier|detection|prediction|neural|tensorflow|pytorch|vision/],
+    ['ai-automation', /\bn8n\b|\bghl\b|gohighlevel|\bvapi\b|automation|workflow|scraper|zapier|make\.com|\bleads?\b|\bcrm\b/],
+    ['llm-genai', /\bllms?\b|\brag\b|\bgpt|gemini|chatbot|langchain|generative|\bgen ?ai\b|fine ?tun|\bprompt|\bopenai\b|\bclaude\b/],
+    ['ai-ml', /machine learning|\bml\b|deep learning|classifier|classification|detection|prediction|regression|neural|tensorflow|pytorch|keras|scikit|sklearn|xgboost|computer vision|\bcnn\b/],
     ['full-stack-ai', /\bai\b|agent|assistant/]
   ];
   for (const [id, re] of rules) if (re.test(text) && categories.some(function(cat) { return cat.id === id; })) return id;
