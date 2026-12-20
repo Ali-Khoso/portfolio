@@ -801,6 +801,18 @@ html{scroll-padding-top:100px}
 .project-gallery-thumb.is-video{position:relative}
 .project-gallery-thumb.is-video::after{content:'\f04b';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;background:rgba(15,23,42,.45)}
 .project-media-frame{position:relative;margin-bottom:1.15rem}
+/* Projects grouped by category; each category keeps the same responsive grid */
+#projectGrid.project-categories{display:block}
+.project-category{margin-bottom:3.5rem;scroll-margin-top:110px}
+.project-category:last-child{margin-bottom:0}
+.project-category-head{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.5rem}
+.project-category-icon{flex:0 0 46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;background:linear-gradient(135deg,var(--indigo),var(--violet))}
+.project-category-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.45rem;line-height:1.3;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.project-category-count{font-size:.72rem;font-weight:600;color:var(--indigo);border:1px solid var(--border2);border-radius:999px;padding:.15rem .6rem}
+.project-category-blurb{color:var(--text-muted);font-size:.9rem;margin-top:.25rem;max-width:640px}
+.project-category-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:-1.5rem 0 2.5rem}
+.project-category-nav a{font-size:.8rem;font-weight:600;color:var(--text);text-decoration:none;border:1px solid var(--border2);border-radius:999px;padding:.45rem .9rem;background:var(--surface);transition:border-color .2s,color .2s}
+.project-category-nav a:hover,.project-category-nav a:focus-visible{border-color:var(--indigo);color:var(--indigo);outline:none}
 .project-media-frame .project-media{margin-bottom:0}
 .project-media-upload{position:absolute;top:.6rem;right:.6rem;z-index:1;background:rgba(21,26,47,.94);color:#fff;border:1px solid rgba(255,255,255,.3);padding:.5rem .7rem;border-radius:9px;cursor:pointer;font-size:.76rem;font-weight:700;display:flex;align-items:center;gap:.4rem;box-shadow:0 3px 12px rgba(0,0,0,.25);text-decoration:none}
 .project-media-upload:hover{background:var(--indigo);color:#fff}
@@ -1585,6 +1597,10 @@ const projectVideosReady = fetch('data/project-videos.json', {cache:'no-cache'})
     return map;
   })
   .catch(function() { return new Map(); });
+const projectCategoriesReady = fetch('data/project-categories.json', {cache:'no-cache'})
+  .then(function(response) { return response.ok ? response.json() : []; })
+  .then(function(list) { return Array.isArray(list) ? list : []; })
+  .catch(function() { return []; });
 const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Save the original hand-written cards, titles and tool badges as fallbacks.
@@ -2140,9 +2156,78 @@ if (new URLSearchParams(window.location.search).get('manage') === '1') {
   projectSubtitle.after(hint);
 }
 
-function renderProjectCards(repos, subtitle) {
+// Puts a repository in a category: the list in data/project-categories.json first, then keywords for new repos.
+function categoryForRepo(repo, categories) {
+  const name = repo.name.toLowerCase();
+  const listed = categories.find(function(cat) { return (cat.repos || []).some(function(r) { return String(r).toLowerCase() === name; }); });
+  if (listed) return listed.id;
+  const text = [repo.name, repo.description || '', (repo.topics || []).join(' ')].join(' ').toLowerCase();
+  const rules = [
+    ['ai-automation', /n8n|ghl|gohighlevel|vapi|automation|workflow|scraper|zapier|make\.com|lead/],
+    ['llm-genai', /llm|rag|gpt|gemini|chatbot|langchain|generative|genai|fine-?tun|prompt/],
+    ['ai-ml', /machine learning|\bml\b|model|classifier|detection|prediction|neural|tensorflow|pytorch|vision/],
+    ['full-stack-ai', /\bai\b|agent|assistant/]
+  ];
+  for (const [id, re] of rules) if (re.test(text) && categories.some(function(cat) { return cat.id === id; })) return id;
+  return categories.some(function(cat) { return cat.id === 'apps'; }) ? 'apps' : (categories[0] && categories[0].id);
+}
+async function renderProjectCards(repos, subtitle) {
+  const categories = await projectCategoriesReady;
   const fragment = document.createDocumentFragment();
-  repos.forEach(function(repo, index) { fragment.appendChild(buildProjectCard(repo, index, repos.length)); });
+  const oldNav = document.getElementById('projectCategoryNav');
+  if (oldNav) oldNav.remove();
+  if (categories.length) {
+    const groups = new Map(categories.map(function(cat) { return [cat.id, []]; }));
+    repos.forEach(function(repo) { groups.get(categoryForRepo(repo, categories)).push(repo); });
+    const nav = document.createElement('nav');
+    nav.className = 'project-category-nav';
+    nav.id = 'projectCategoryNav';
+    nav.setAttribute('aria-label', 'Project categories');
+    categories.forEach(function(cat) {
+      const list = groups.get(cat.id);
+      if (!list.length) return;
+      const section = document.createElement('section');
+      section.className = 'project-category';
+      section.id = 'projects-' + cat.id;
+      const head = document.createElement('div');
+      head.className = 'project-category-head';
+      const icon = document.createElement('div');
+      icon.className = 'project-category-icon';
+      icon.innerHTML = '<i class="fas ' + (/^fa-[a-z0-9-]+$/.test(cat.icon || '') ? cat.icon : 'fa-folder') + '"></i>';
+      const text = document.createElement('div');
+      const title = document.createElement('h3');
+      title.className = 'project-category-title';
+      title.textContent = cat.title;
+      const count = document.createElement('span');
+      count.className = 'project-category-count';
+      count.textContent = list.length + (list.length === 1 ? ' project' : ' projects');
+      title.appendChild(count);
+      text.appendChild(title);
+      if (cat.blurb) {
+        const blurb = document.createElement('p');
+        blurb.className = 'project-category-blurb';
+        blurb.textContent = cat.blurb;
+        text.appendChild(blurb);
+      }
+      head.appendChild(icon);
+      head.appendChild(text);
+      const grid = document.createElement('div');
+      grid.className = 'project-grid';
+      list.forEach(function(repo, index) { grid.appendChild(buildProjectCard(repo, index, list.length)); });
+      section.appendChild(head);
+      section.appendChild(grid);
+      fragment.appendChild(section);
+      const link = document.createElement('a');
+      link.href = '#projects-' + cat.id;
+      link.textContent = cat.title + ' (' + list.length + ')';
+      nav.appendChild(link);
+    });
+    projectGrid.classList.remove('project-grid');
+    projectGrid.classList.add('project-categories');
+    projectSubtitle.after(nav);
+  } else {
+    repos.forEach(function(repo, index) { fragment.appendChild(buildProjectCard(repo, index, repos.length)); });
+  }
   projectGrid.replaceChildren(fragment);
   projectSubtitle.textContent = subtitle;
   const stat = document.getElementById('projectStatCount');
@@ -2176,11 +2261,11 @@ async function refreshGitHubProjects() {
     if (!repos.length) throw new Error('No public project repositories found.');
     try { localStorage.setItem('portfolio:repos:v1', JSON.stringify({time:Date.now(), repos:repos.map(slimRepo)})); }
     catch (err) { /* quota or browser privacy restriction */ }
-    renderProjectCards(repos, repos.length + ' GitHub projects — newest first. Each card plays a demo video; tap it to see every image.');
+    await renderProjectCards(repos, repos.length + ' GitHub projects, grouped by category. Each card plays a demo video; tap it to see every image.');
   } catch (err) {
     console.warn('GitHub project sync failed; using saved project list.', err);
     const repos = await fallbackProjectRepos();
-    if (repos.length) renderProjectCards(repos, repos.length + ' GitHub projects. Each card plays a demo video; tap it to see every image.');
+    if (repos.length) await renderProjectCards(repos, repos.length + ' GitHub projects, grouped by category. Each card plays a demo video; tap it to see every image.');
     else projectSubtitle.textContent = 'Featured projects. Live GitHub updates are temporarily unavailable.';
   }
 }

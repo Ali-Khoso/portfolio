@@ -1,0 +1,37 @@
+[
+  {
+    "id": "ai-automation",
+    "title": "AI Automation",
+    "icon": "fa-gears",
+    "blurb": "n8n, GoHighLevel and Vapi workflows that run sales, lead generation and follow-ups on autopilot.",
+    "repos": ["vapi-ghl-ai-receptionist", "GHL-dental-funnel-automation", "ghl-n8n-crm-workflow-automation", "Cold-Email-Automation", "n8n-Leads-scraper", "ai-leadgen-system", "google-maps-scraper"]
+  },
+  {
+    "id": "full-stack-ai",
+    "title": "Full Stack AI Development",
+    "icon": "fa-layer-group",
+    "blurb": "End-to-end AI products with real backends, databases, auth and polished front ends.",
+    "repos": ["resolveops-ai-agent", "Multilingual-Voice-Intelligence-Self-learning", "ai-meeting-notes-bot", "QuizCrate-AI-Chrome-Extension"]
+  },
+  {
+    "id": "apps",
+    "title": "Apps (Web, Mobile & Desktop)",
+    "icon": "fa-mobile-screen",
+    "blurb": "iOS, Android, web and desktop apps built for real users and organisations.",
+    "repos": ["PlantDoctor", "SpreadHopeFoundation", "campus-portal", "jubili-hall-booking-website", "fuelsync-pos-integration", "ClassCrate-Bulk-PDF-Downloader", "CensusDB", "Student-Info-Mangement-Portal", "SmartFlowProject", "Javascript", "github-readme-stats"]
+  },
+  {
+    "id": "llm-genai",
+    "title": "LLMs & Generative AI",
+    "icon": "fa-wand-magic-sparkles",
+    "blurb": "Fine-tuned language models and retrieval-augmented assistants grounded in real documents.",
+    "repos": ["book-rag-assistant", "PlantDoctor-Chatbot"]
+  },
+  {
+    "id": "ai-ml",
+    "title": "AI & Machine Learning",
+    "icon": "fa-brain",
+    "blurb": "Trained models for vision and classification, exported for real-world use.",
+    "repos": ["PlantDoctor-Model", "emotion-detection-app"]
+  }
+]
