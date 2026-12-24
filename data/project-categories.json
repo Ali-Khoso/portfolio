@@ -2,6 +2,7 @@
   {
     "id": "ai-automation",
     "title": "AI Automation",
+    "statement": "Busywork that runs on its own",
     "icon": "fa-gears",
     "blurb": "n8n, GoHighLevel and Vapi workflows that run sales, lead generation and follow-ups on autopilot.",
     "repos": ["vapi-ghl-ai-receptionist", "GHL-dental-funnel-automation", "ghl-n8n-crm-workflow-automation", "Cold-Email-Automation", "n8n-Leads-scraper", "ai-leadgen-system", "google-maps-scraper"]
@@ -9,6 +10,7 @@
   {
     "id": "full-stack-ai",
     "title": "Full Stack AI Development",
+    "statement": "AI inside a real product",
     "icon": "fa-layer-group",
     "blurb": "End-to-end AI products with real backends, databases, auth and polished front ends.",
     "repos": ["resolveops-ai-agent", "Multilingual-Voice-Intelligence-Self-learning", "ai-meeting-notes-bot", "QuizCrate-AI-Chrome-Extension"]
@@ -16,13 +18,15 @@
   {
     "id": "apps",
     "title": "Apps (Web, Mobile & Desktop)",
+    "statement": "Sites and apps you can open and use",
     "icon": "fa-mobile-screen",
     "blurb": "iOS, Android, web and desktop apps built for real users and organisations.",
-    "repos": ["PlantDoctor", "SpreadHopeFoundation", "campus-portal", "jubili-hall-booking-website", "fuelsync-pos-integration", "ClassCrate-Bulk-PDF-Downloader", "CensusDB", "Student-Info-Mangement-Portal", "SmartFlowProject", "Javascript", "github-readme-stats"]
+    "repos": ["PlantDoctor", "SpreadHopeFoundation", "campus-portal", "jubili-hall-booking-website", "fuelsync-pos-integration", "ClassCrate-Bulk-PDF-Downloader", "CensusDB", "Student-Info-Mangement-Portal", "SmartFlowProject", "Javascript", "github-readme-stats", "karvaan-peaks-travel-website", "dusk-and-ember-coffee-website", "noorwood-furniture-website"]
   },
   {
     "id": "llm-genai",
     "title": "LLMs & Generative AI",
+    "statement": "Answers from your own documents",
     "icon": "fa-wand-magic-sparkles",
     "blurb": "Fine-tuned language models and retrieval-augmented assistants grounded in real documents.",
     "repos": ["lumen-rag", "book-rag-assistant", "PlantDoctor-Chatbot"]
@@ -30,8 +34,9 @@
   {
     "id": "ai-ml",
     "title": "AI & Machine Learning",
+    "statement": "Trained models and simulations",
     "icon": "fa-brain",
     "blurb": "Trained models for vision and classification, exported for real-world use.",
-    "repos": ["PlantDoctor-Model", "emotion-detection-app"]
+    "repos": ["PlantDoctor-Model", "emotion-detection-app", "forest-fire-agent-based-model"]
   }
 ]

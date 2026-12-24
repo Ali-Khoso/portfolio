@@ -1,0 +1,310 @@
+{
+  "vapi-ghl-ai-receptionist": {
+    "title": "AI Receptionist",
+    "glyph": "equalizer",
+    "summary": "Inbound voice agent that confirms a caller's details and sends them to GoHighLevel as a contact.",
+    "points": [
+      "Collects and confirms name, phone number and service address",
+      "Passes the confirmed details to GoHighLevel through a Vapi tool",
+      "Offline Python checks validate the prompts, payloads and settings"
+    ]
+  },
+  "GHL-dental-funnel-automation": {
+    "title": "Dental Booking Funnel",
+    "glyph": "hourglass",
+    "summary": "GoHighLevel funnel where leads book themselves, get reminders and are sorted into attended or no-show.",
+    "points": [
+      "Landing, booking and thank-you pages linked to one pipeline",
+      "Automatic confirmations, reminders and no-show follow-up",
+      "Contacts move from New Lead to Attended with no manual dragging"
+    ]
+  },
+  "ghl-n8n-crm-workflow-automation": {
+    "title": "CRM Matching Workflow",
+    "glyph": "nodes",
+    "summary": "11-node n8n workflow that matches contacts to a property and enrolls them in a GoHighLevel follow-up.",
+    "points": [
+      "A webhook reads the opportunity and its custom fields",
+      "Matches contacts by status, state, property type, county or ZIP",
+      "Updates and enrolls contacts in batches of five"
+    ]
+  },
+  "Cold-Email-Automation": {
+    "title": "Cold Email Automation",
+    "glyph": "chevrons",
+    "summary": "n8n reads leads from a sheet, Gemini writes each email, Gmail sends it and the status is saved.",
+    "points": [
+      "Runs on a schedule with no manual start",
+      "Writes a personal email for every lead",
+      "Updates Google Sheets so nobody is emailed twice"
+    ]
+  },
+  "n8n-Leads-scraper": {
+    "title": "Maps Leads Workflow",
+    "glyph": "target",
+    "summary": "Scheduled n8n workflow that finds businesses on Google Maps and saves clean leads to Google Sheets.",
+    "points": [
+      "Searches through SerpAPI, every Monday at 9 AM by default",
+      "Drops leads with no phone or website",
+      "Checks for duplicates before saving"
+    ]
+  },
+  "ai-leadgen-system": {
+    "title": "ICP Research Agent",
+    "glyph": "burst",
+    "summary": "Browser demo that scores companies against an ideal customer profile and exports the best leads.",
+    "points": [
+      "Filters for industry, location, headcount, role and growth signals",
+      "Ranks companies with a match score from 0 to 100%",
+      "Runs on simulated company data, with CSV export"
+    ]
+  },
+  "google-maps-scraper": {
+    "title": "Google Maps Scraper",
+    "glyph": "drops",
+    "summary": "Python tool that collects business names, phones, websites and ratings into one Excel file.",
+    "points": [
+      "Drives a real browser with Playwright, so no API key is needed",
+      "Works for any keyword and any location",
+      "Adds each run to the same Excel file"
+    ]
+  },
+  "resolveops-ai-agent": {
+    "title": "ResolveOps",
+    "glyph": "clover",
+    "summary": "Support agent that investigates tickets against company policy, then waits for a person to approve.",
+    "points": [
+      "LangGraph investigations grounded in uploaded policy documents",
+      "Human approval before any internal action",
+      "Dashboard for tickets, knowledge, insights and activity"
+    ]
+  },
+  "Multilingual-Voice-Intelligence-Self-learning": {
+    "title": "Multilingual Voice AI",
+    "glyph": "wave",
+    "summary": "Customer support AI for English, Urdu, Roman Urdu and mixed speech, answering from company documents.",
+    "points": [
+      "Transcribes voice with Faster-Whisper and detects the language",
+      "Answers from company documents, and refuses when they don't cover it",
+      "Finds knowledge gaps and lets admins approve new answers"
+    ]
+  },
+  "ai-meeting-notes-bot": {
+    "title": "AI Meeting Notes",
+    "glyph": "moons",
+    "summary": "Imports Fathom transcripts and pulls out pain points, each one linked to a quote from the call.",
+    "points": [
+      "Transcript, summary and pain points in separate tabs",
+      "Every AI note has to cite a matching quote",
+      "Local version with Ollama, cloud version with Supabase"
+    ]
+  },
+  "QuizCrate-AI-Chrome-Extension": {
+    "title": "QuizCrate AI",
+    "glyph": "dots",
+    "summary": "Chrome extension that turns Google Classroom lectures into practice quizzes.",
+    "points": [
+      "Pick lectures, question count and difficulty in the side panel",
+      "Answers come with an explanation and the source lecture",
+      "Demo mode works without an account or an AI key"
+    ]
+  },
+  "PlantDoctor": {
+    "title": "Plant Doctor",
+    "glyph": "leaf",
+    "summary": "Offline iPhone app that reads a leaf photo, names the disease and explains what to do next.",
+    "points": [
+      "Core ML model covers 38 plant and disease classes",
+      "Works in English and Urdu, and photos never leave the phone",
+      "99.7% on lab photos, about 62% on busy backgrounds"
+    ]
+  },
+  "SpreadHopeFoundation": {
+    "title": "Spread Hope Foundation",
+    "glyph": "heart",
+    "summary": "Android app that connects donors and volunteers with a non-profit's campaigns.",
+    "points": [
+      "Donate, follow activities and sign up to help",
+      "Firebase sign-in and realtime database",
+      "Built in Kotlin with Material Design"
+    ]
+  },
+  "campus-portal": {
+    "title": "Campus Portal",
+    "glyph": "arch",
+    "summary": "Concept school website with separate portals for students, teachers and admins.",
+    "points": [
+      "Attendance, results, timetable and fee status for students",
+      "Tap-to-mark attendance for teachers",
+      "Plain JavaScript single-page app with no framework"
+    ]
+  },
+  "jubili-hall-booking-website": {
+    "title": "Jublii Booking Manager",
+    "glyph": "comb",
+    "summary": "Booking system for a marriage hall business: calendar, charges, payments and invoices.",
+    "points": [
+      "Three-step booking wizard and a monthly calendar",
+      "Payments, balances and printable invoices",
+      "Staff roles and permissions with Supabase Auth"
+    ]
+  },
+  "fuelsync-pos-integration": {
+    "title": "FuelSync",
+    "live": "https://fuelsync-pos-integration.onrender.com",
+    "glyph": "loop",
+    "summary": "Connects fuel and convenience store POS systems to one dashboard for sales, tanks and prices.",
+    "points": [
+      "Ignores duplicate sales when a POS resends them",
+      "Pushes price changes back to each store",
+      "Runs on five simulated stores, not live POS hardware"
+    ]
+  },
+  "ClassCrate-Bulk-PDF-Downloader": {
+    "title": "ClassCrate",
+    "glyph": "stairs",
+    "summary": "Chrome extension that downloads every file from a Google Classroom subject in one go.",
+    "points": [
+      "Filters for PDF, PPTX, DOCX and XLSX files",
+      "Keeps original formats and sorts them by subject",
+      "Tested with a real university Classroom account"
+    ]
+  },
+  "CensusDB": {
+    "title": "CensusDB",
+    "glyph": "bars",
+    "summary": "Windows app for census officers to record citizens, households and areas.",
+    "points": [
+      "Live charts for age, gender and marital status",
+      "Area levels from province down to census block",
+      "Officer login protected with BCrypt hashing"
+    ]
+  },
+  "Student-Info-Mangement-Portal": {
+    "title": "Student Information System",
+    "glyph": "ring",
+    "summary": "Windows desktop app for student records, course enrollment and grades.",
+    "points": [
+      "Add, edit and remove student profiles",
+      "Track course enrollment and grades",
+      "C# and WPF with a SQL Server database"
+    ]
+  },
+  "SmartFlowProject": {
+    "title": "SmartFlow",
+    "glyph": "switch",
+    "summary": "Clean sign-in page built with plain HTML and CSS.",
+    "points": [
+      "No framework and no build step",
+      "Responsive layout in two small files"
+    ]
+  },
+  "Javascript": {
+    "title": "Student API",
+    "glyph": "brackets",
+    "summary": "Express and MongoDB API for adding, reading and deleting student records.",
+    "points": [
+      "Routes backed by a Mongoose model",
+      "Automated tests with Jest and Supertest"
+    ]
+  },
+  "github-readme-stats": {
+    "title": "GitHub Readme Stats",
+    "glyph": "domes",
+    "summary": "My own deployment of the open-source stat cards that people use on GitHub profiles.",
+    "points": [
+      "Runs on Vercel",
+      "Based on the open-source GitHub Readme Stats project"
+    ]
+  },
+  "forest-fire-agent-based-model": {
+    "title": "FireLab",
+    "glyph": "flame",
+    "summary": "Group project that simulates how a forest fire spreads and how firefighters respond.",
+    "points": [
+      "Trees and firefighters on an 80 by 80 grid, built with Mesa",
+      "Web interface for scenarios and experiments",
+      "1,350 repeated runs with charts and CSV results"
+    ]
+  },
+  "karvaan-peaks-travel-website": {
+    "title": "Karvaan Peaks",
+    "glyph": "peaks",
+    "summary": "Website for a concept travel brand running small-group trips in northern Pakistan.",
+    "points": [
+      "A month picker shows which trips are open",
+      "Altitude climbs as you scroll the Karakoram Highway",
+      "Altitude profile and day-by-day plan for every trip"
+    ]
+  },
+  "dusk-and-ember-coffee-website": {
+    "title": "Dusk & Ember",
+    "glyph": "sunset",
+    "summary": "Website for an invented coffee roaster, with a roast curve that draws itself as you scroll.",
+    "points": [
+      "The opening photo follows the visitor's time of day",
+      "Brew guides with weights for any number of cups and a step timer",
+      "Shopping bag saved in the browser"
+    ]
+  },
+  "noorwood-furniture-website": {
+    "title": "Noorwood",
+    "glyph": "blocks",
+    "summary": "Website for a concept studio that makes solid wood furniture by hand.",
+    "points": [
+      "18 pieces, filtered by room and wood",
+      "Live price estimate by size and wood",
+      "Lighting you can set by time of day"
+    ]
+  },
+  "lumen-rag": {
+    "title": "Lumen",
+    "glyph": "rays",
+    "summary": "Ask your own documents and get cited answers, or an honest \"I couldn't find that\".",
+    "points": [
+      "Hybrid search that combines vectors with BM25",
+      "Citations are verified on the server",
+      "An evaluation suite fails the build when answers get worse"
+    ]
+  },
+  "book-rag-assistant": {
+    "title": "Book Assistant",
+    "glyph": "ovals",
+    "summary": "Upload a book, ask a question and get an answer with page citations you can open.",
+    "points": [
+      "Private library with PDF upload",
+      "Answers are grounded in the retrieved passages",
+      "Says so when the book doesn't cover the question"
+    ]
+  },
+  "PlantDoctor-Chatbot": {
+    "title": "Plant Doctor Chatbot",
+    "glyph": "bubble",
+    "summary": "Small language model, fine-tuned on a Mac, that answers plant-care questions in Roman Urdu.",
+    "points": [
+      "Gemma 4 with LoRA, trained in 38 minutes on an M2 Mac",
+      "84% right and to the point on 56 new questions, up from 55%",
+      "Trained to refuse doses and brand names"
+    ]
+  },
+  "PlantDoctor-Model": {
+    "title": "Plant Doctor Model",
+    "glyph": "pinwheel",
+    "summary": "Leaf disease classifier trained in PyTorch and exported to Core ML for the iPhone app.",
+    "points": [
+      "MobileNetV3 fine-tuned on 38 PlantVillage classes",
+      "99.73% on 10,420 held-out lab photos",
+      "About 62% when the background is busy"
+    ]
+  },
+  "emotion-detection-app": {
+    "title": "Emotion Detection",
+    "glyph": "smile",
+    "summary": "Finds faces from a camera or a photo and reads seven expressions.",
+    "points": [
+      "OpenCV finds the faces and a Keras model reads them",
+      "Live chart of the last 60 seconds, with CSV export",
+      "Photos and camera frames stay on your computer"
+    ]
+  }
+}
