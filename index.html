@@ -2135,7 +2135,11 @@ function showGalleryImage(index) {
       galleryVideo.poster = image.poster || '';
       galleryVideo.src = image.url;
     }
-    galleryVideo.play().catch(function() {});
+    galleryVideo.play().catch(function() {
+      // Browsers block sound before the first click, so a shared link starts muted; the player has a sound button.
+      galleryVideo.muted = true;
+      galleryVideo.play().catch(function() {});
+    });
     galleryCount.textContent = 'Demo video' + (imageTotal ? ' · use the arrows for ' + imageTotal + (imageTotal === 1 ? ' image' : ' images') : '');
   } else {
     galleryVideo.pause();
@@ -2165,15 +2169,15 @@ function galleryThumbButton(item, index) {
   button.addEventListener('click', function() { showGalleryImage(index); });
   return button;
 }
-function showDemoGallery(demo, images) {
+function showDemoGallery(demo, images, startOnVideo) {
   galleryPaths = [demo].concat(images);
   galleryMessage.textContent = images.length ? '' : 'No screenshots in this repository yet. Here is the demo video.';
   galleryView.hidden = false;
   galleryThumbs.replaceChildren();
   galleryPaths.forEach(function(item, i) { galleryThumbs.appendChild(galleryThumbButton(item, i)); });
-  showGalleryImage(images.length ? 1 : 0);
+  showGalleryImage(images.length && !startOnVideo ? 1 : 0);
 }
-async function openProjectGallery(repo, displayName) {
+async function openProjectGallery(repo, displayName, startOnVideo) {
   const requestId = ++galleryRequest;
   galleryRepo = repo;
   const cardMedia = Array.from(document.querySelectorAll('.project-media')).find(function(node) { return repoForCard.get(node.closest('.project-card')) === repo; });
@@ -2195,11 +2199,24 @@ async function openProjectGallery(repo, displayName) {
   galleryCount.textContent = '';
   galleryPaths = [];
   if (!gallery.open) gallery.showModal();
+  if (demo && startOnVideo) {
+    // Opened from a shared link: play the demo right away and add the images when they arrive.
+    showDemoGallery(demo, [], true);
+    galleryMessage.textContent = '';
+  }
   try {
     const images = await getGalleryImages(repo);
     if (requestId !== galleryRequest || !gallery.open) return;
     if (demo) {
       // The card already played the demo, so open on the images; the video stays as the first thumbnail.
+      if (startOnVideo && !images.length) return;
+      if (startOnVideo) {
+        // Keep the video playing (or the visitor's place) while the images join the strip.
+        galleryPaths = [demo].concat(images);
+        images.forEach(function(item, i) { galleryThumbs.appendChild(galleryThumbButton(item, i + 1)); });
+        galleryCount.textContent = 'Demo video · use the arrows for ' + images.length + (images.length === 1 ? ' image' : ' images');
+        return;
+      }
       showDemoGallery(demo, images);
       return;
     }
@@ -2214,6 +2231,7 @@ async function openProjectGallery(repo, displayName) {
     showGalleryImage(0);
   } catch (err) {
     if (requestId !== galleryRequest) return;
+    if (demo && startOnVideo) return;
     if (demo) showDemoGallery(demo, []);
     else galleryMessage.textContent = 'Could not load GitHub images right now. Please try again later.';
   }
@@ -2363,7 +2381,25 @@ async function refreshGitHubProjects() {
   }
 }
 refreshProjectCards(); // Static cards work immediately, even if GitHub is unreachable.
-refreshGitHubProjects();
+// Shareable links: ?project=<repo-name> opens that project's demo video,
+// and #projects-<category-id> scrolls to a category. Both need the cards to be on the page first.
+async function openLinkedProject() {
+  await projectVideosReady;
+  const wanted = (new URLSearchParams(window.location.search).get('project') || '').trim().toLowerCase();
+  if (wanted) {
+    const card = Array.from(projectGrid.querySelectorAll('.project-card')).find(function(node) {
+      const repo = repoForCard.get(node);
+      return repo && repo.name.toLowerCase() === wanted;
+    });
+    if (!card) return;
+    card.scrollIntoView({behavior:'instant', block:'center'});
+    openProjectGallery(repoForCard.get(card), card.querySelector('.project-title').textContent, true);
+  } else if (/^#projects-[a-z0-9-]+$/.test(window.location.hash)) {
+    const section = document.getElementById(window.location.hash.slice(1));
+    if (section) section.scrollIntoView({behavior:'instant', block:'start'});
+  }
+}
+refreshGitHubProjects().then(openLinkedProject);
 
 /* ======================================================
    CERTIFICATIONS AUTO-SCROLL
