@@ -3,6 +3,7 @@
   "GHL-dental-funnel-automation": ["GoHighLevel", "CRM Pipelines", "Funnel Builder", "Calendar Booking", "Workflow Automation"],
   "ghl-n8n-crm-workflow-automation": ["n8n", "GoHighLevel API", "JavaScript", "Webhooks", "REST APIs", "JSON"],
   "Cold-Email-Automation": ["n8n", "AI Agent", "Google Gemini", "LangChain Nodes", "Gmail API", "Google Sheets"],
+  "n8n-Leads-scraper": ["n8n", "SerpAPI", "Google Sheets", "JavaScript", "Scheduled Automation"],
   "ai-leadgen-system": ["HTML5", "CSS3", "JavaScript", "Lead Scoring", "CSV Export"],
   "google-maps-scraper": ["Python", "Playwright", "AsyncIO", "OpenPyXL", "Regex"],
   "resolveops-ai-agent": ["Python", "FastAPI", "LangChain", "LangGraph", "Google Gemini", "Next.js", "TypeScript", "Supabase", "pgvector", "Docker"],
