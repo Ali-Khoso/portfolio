@@ -160,5 +160,26 @@
     "poster": "videos/fuelsync-pos-integration.jpg",
     "audio": true,
     "repo": "fuelsync-pos-integration"
+  },
+  "karvaan-peaks-travel-website": {
+    "src": "videos/karvaan-peaks-travel-website.mp4",
+    "poster": "videos/karvaan-peaks-travel-website.jpg",
+    "audio": true,
+    "repo": "karvaan-peaks-travel-website",
+    "gallery": "screenshots"
+  },
+  "dusk-and-ember-coffee-website": {
+    "src": "videos/dusk-and-ember-coffee-website.mp4",
+    "poster": "videos/dusk-and-ember-coffee-website.jpg",
+    "audio": true,
+    "repo": "dusk-and-ember-coffee-website",
+    "gallery": "screenshots"
+  },
+  "noorwood-furniture-website": {
+    "src": "videos/noorwood-furniture-website.mp4",
+    "poster": "videos/noorwood-furniture-website.jpg",
+    "audio": true,
+    "repo": "noorwood-furniture-website",
+    "gallery": "screenshots"
   }
 }

@@ -1870,7 +1870,7 @@ function attachProjectVideo(frame, media, entry, displayName, repo) {
     event.stopPropagation();
     if (!slides) {
       prevBtn.disabled = nextBtn.disabled = true;
-      try { slides = (await getRepositoryImages(repo)) || []; } catch (err) { slides = []; }
+      try { slides = (await getGalleryImages(repo)) || []; } catch (err) { slides = []; }
       prevBtn.disabled = nextBtn.disabled = false;
       if (!slides.length) { badge.textContent = 'Demo video · no images yet'; return; }
     }
@@ -2027,12 +2027,22 @@ async function getRepositoryImages(repo) {
   promise.catch(function() { imagePromises.delete(key); });
   return promise;
 }
+// Projects marked "gallery": "screenshots" in data/project-videos.json show only files from
+// their screenshots/ folder, so site photos and icons stay out of the gallery.
+async function getGalleryImages(repo) {
+  const entry = (await projectVideosReady).get(repo.name.toLowerCase());
+  const images = await getRepositoryImages(repo);
+  if (!entry || entry.gallery !== 'screenshots') return images;
+  const folder = imageUrl(repo, 'screenshots/');
+  return images.filter(function(image) { return image.url.startsWith(folder); })
+    .sort(function(a, b) { return a.url.localeCompare(b.url); });
+}
 async function hydrateProjectCover(card, repo) {
   const media = card.querySelector('.project-media');
   if (!media || media.dataset.imageReady) return;
   media.dataset.imageReady = 'true';
   let images;
-  try { images = await getRepositoryImages(repo); }
+  try { images = await getGalleryImages(repo); }
   catch (err) { console.warn('Could not fetch screenshots for ' + repo.name, err); return; }
   if (!images.length || !card.isConnected) return;
   if (media.classList.contains('has-video')) {
@@ -2172,7 +2182,7 @@ async function openProjectGallery(repo, displayName) {
   galleryPaths = [];
   if (!gallery.open) gallery.showModal();
   try {
-    const images = await getRepositoryImages(repo);
+    const images = await getGalleryImages(repo);
     if (requestId !== galleryRequest || !gallery.open) return;
     if (demo) {
       // The card already played the demo, so open on the images; the video stays as the first thumbnail.
