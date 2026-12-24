@@ -1611,6 +1611,16 @@ const projectCategoriesReady = fetch('data/project-categories.json', {cache:'no-
   .then(function(response) { return response.ok ? response.json() : []; })
   .then(function(list) { return Array.isArray(list) ? list : []; })
   .catch(function() { return []; });
+// Technology tags for each card, listed in data/project-stack.json by repository name.
+const projectStacks = new Map();
+const projectStacksReady = fetch('data/project-stack.json', {cache:'no-cache'})
+  .then(function(response) { return response.ok ? response.json() : {}; })
+  .then(function(list) {
+    Object.keys(list || {}).forEach(function(name) {
+      if (Array.isArray(list[name]) && list[name].length) projectStacks.set(name.toLowerCase(), list[name].map(String));
+    });
+  })
+  .catch(function() { /* cards fall back to the GitHub language and topics */ });
 const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Save the original hand-written cards, titles and tool badges as fallbacks.
@@ -1693,13 +1703,17 @@ function buildProjectCard(repo, index, total) {
     card.appendChild(desc);
     desc.textContent = repo.description || 'Explore this project, its source code and documentation on GitHub.';
   }
+  const stack = projectStacks.get(repo.name.toLowerCase());
   let badges = card.querySelector('.project-tools');
-  if (!badges) {
-    badges = document.createElement('div');
-    badges.className = 'project-tools';
-    card.appendChild(badges);
+  if (!badges || stack) {
+    if (!badges) {
+      badges = document.createElement('div');
+      badges.className = 'project-tools';
+      card.appendChild(badges);
+    }
+    badges.replaceChildren();
     const topics = Array.isArray(repo.topics) ? repo.topics : [];
-    const labels = [repo.language].concat(topics).filter(Boolean).slice(0, 6);
+    const labels = stack || [repo.language].concat(topics).filter(Boolean).slice(0, 6);
     labels.forEach(function(label) {
       const span = document.createElement('span');
       span.className = 'tool-badge';
@@ -2251,6 +2265,7 @@ function categoryForRepo(repo, categories) {
 }
 async function renderProjectCards(repos, subtitle) {
   const categories = await projectCategoriesReady;
+  await projectStacksReady;
   const fragment = document.createDocumentFragment();
   const oldNav = document.getElementById('projectCategoryNav');
   if (oldNav) oldNav.remove();
