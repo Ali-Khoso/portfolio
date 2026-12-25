@@ -142,7 +142,7 @@ export function glyphFor(name) {
 
 // Draws a glyph into a canvas of any size, bottom-left aligned (or centred for square tiles).
 // Some glyphs are wider than tall; centred tiles need to know so they can fit them.
-const SPAN = { wave: 150, brackets: 146, stairs: 135, equalizer: 119, chevrons: 150, comb: 150 };
+const SPAN = { wave: 150, brackets: 146, stairs: 135, equalizer: 119, chevrons: 150, comb: 150, drops: 146, arch: 140 };
 export function drawGlyph(canvas, name, t, { centre = false, colour = '#000', ratio = Math.min(devicePixelRatio || 1, 2) } = {}) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;

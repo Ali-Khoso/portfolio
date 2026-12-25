@@ -23,6 +23,10 @@
 .role.on .role-text { opacity: 1; transform: none; transition-delay: .35s; }
 .role-text h3 { font-size: max(17px, 2.6rem); font-weight: 700; line-height: 1.15; letter-spacing: -.04em; }
 .role-text p { margin-top: 1rem; font-size: max(13px, 1.83rem); font-weight: 600; line-height: 1.5; letter-spacing: -.025em; }
+.role-text p a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.role-link { display: inline-flex; align-items: center; gap: .5em; margin-top: 1.4rem; padding: .55em 1.15em .55em .8em; border: 1px solid #000; border-radius: 99px; font-size: max(13px, 1.6rem); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; transition: background .4s ease-out; }
+.role-link svg { width: 1.25em; height: 1.25em; }
+@media (hover: hover) { .role-link:hover { background: var(--lime); } }
 .role-foot { position: absolute; left: 3rem; right: 3rem; bottom: 2.4rem; display: flex; align-items: center; justify-content: space-between; padding-top: 2.2rem; border-top: 1px solid #000; }
 .path-nav { position: absolute; left: 50%; bottom: 0; display: flex; align-items: center; gap: 1rem; transform: translate(-50%, 50%); }
 .path-nav .oval { background: var(--bg); } @media (hover: hover) { .path-nav .oval:hover { background: var(--lime); } }
@@ -133,8 +137,13 @@ html:not(.js) .qa-a { grid-template-rows: 1fr; }
 
 /* ============================================================ tablet and phone */
 @media (max-width: 1099px) { .year { width: 50rem; } }
-@media (min-width: 700px) and (max-width: 1099px) and (orientation: portrait) { .outro-cards { top: auto; bottom: 3rem; transform: translateX(-50%); } .outro-main { height: 42svh; }
-  .path-view { --card: 72rem; --frame: 76rem; } .role-card::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 440' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M178 0H704a16 16 0 0 1 16 16V351a9 9 0 0 0 0 18V424a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16V369a9 9 0 0 0 0-18V178a16 16 0 0 1 16-16H146a16 16 0 0 0 16-16V16A16 16 0 0 1 178 0Z'/%3E%3C/svg%3E"); } }
+/* Wider work cards on tablets and in small windows, so the text has room. */
+@media (min-width: 700px) and (max-width: 960px), (min-width: 700px) and (max-width: 1099px) and (orientation: portrait) {
+  .path-view { --card: 72rem; --frame: 76rem; } .role-card::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 440' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M178 0H704a16 16 0 0 1 16 16V351a9 9 0 0 0 0 18V424a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16V369a9 9 0 0 0 0-18V178a16 16 0 0 1 16-16H146a16 16 0 0 0 16-16V16A16 16 0 0 1 178 0Z'/%3E%3C/svg%3E"); }
+}
+/* The work cards are smallest at these widths, so the text sits a little closer together. */
+@media (min-width: 700px) and (max-width: 760px), (min-width: 1100px) and (max-width: 1180px) { .role-text { top: 2.6rem; } .role-text p { line-height: 1.38; } }
+@media (min-width: 700px) and (max-width: 1099px) and (orientation: portrait) { .outro-cards { top: auto; bottom: 3rem; transform: translateX(-50%); } .outro-main { height: 42svh; } }
 @media (max-width: 899px) { .contact, .faq { grid-template-columns: 1fr; } .faq-head { position: static; margin-bottom: 3rem; } }
 @media (max-width: 699px) {
   :is(.services, .work, .path, .hire, .journey, .certs, .feed, .contact, .faq) { --jump: -.06; }
@@ -143,7 +152,7 @@ html:not(.js) .qa-a { grid-template-rows: 1fr; }
   .role { top: 1.4rem; } .role-card { height: 86rem; }
   .role-card::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 860' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M232 0H696a24 24 0 0 1 24 24V712a11 11 0 0 0 0 22V836a24 24 0 0 1-24 24H24a24 24 0 0 1-24-24V734a11 11 0 0 0 0-22V232a24 24 0 0 1 24-24H184a24 24 0 0 0 24-24V24A24 24 0 0 1 232 0Z'/%3E%3C/svg%3E"); }
   .role-tile { width: 19.200rem; height: 19.200rem; border-radius: 2.2rem; }
-  .role-text { top: 3.4rem; left: 4rem; right: 4rem; } .role-text h3 { min-height: 17.400rem; margin-left: 20.400rem; font-size: 4.400rem; } .role-text p { margin-top: 3rem; font-size: 2.9rem; }
+  .role-text { top: 3.4rem; left: 4rem; right: 4rem; } .role-text h3 { min-height: 17.400rem; margin-left: 20.400rem; font-size: 4.400rem; } .role-text p { margin-top: 3rem; font-size: 2.9rem; } .role-link { margin-top: 3rem; padding: .85em 1.4em .85em 1.1em; font-size: 2.7rem; }
   .role-foot { left: 4rem; right: 4rem; bottom: 3.4rem; padding-top: 3rem; } .role-foot .caps { font-size: 2.3rem; }
   .hire { padding: 11rem 2rem 9rem; } .hire-switch { gap: 2rem; font-size: 3.6rem; flex-wrap: wrap; } .hire-switch .script { margin: 0; }
   .hire-cards { grid-template-columns: minmax(0, 1fr); margin-top: 5rem; } .hire-lime, .hire-list { min-height: 58rem; padding: 4.4rem; border-radius: 3.4rem; } .hire-list { min-height: 0; gap: 3rem; } .hire-cards h3 { font-size: 3.8rem; } .hire-big b { font-size: 19rem; } .hire-big span { font-size: 3.4rem; } .hire-list li { padding: 1.8rem 0 1.8rem 3.4rem; } .hire-list li::before { width: 1.4rem; height: 1.4rem; margin-top: 1.4rem; } .hire-bar { height: 11rem; border-radius: 3rem; }
